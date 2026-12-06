@@ -126,6 +126,8 @@ html[data-mode="desktop"] .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tile .tx{min-width:0}
 .tile .tx b{display:block;font-size:14.5px;font-weight:700}
 .tile .tx span{font-size:11.5px;color:var(--muted)}
+.tile.has-cnt .tx{padding-left:26px}
+.tile.has-cnt .cnt{top:8px;left:8px}
 .tile .cnt{
   position:absolute;top:10px;left:10px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;
   background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center
@@ -534,7 +536,7 @@ function viewHome(){
   return h;
 }
 function tile(route, icon, title, count, sub){
-  return '<div class="tile" data-act="go" data-route="' + route + '">' +
+  return '<div class="tile' + (count ? " has-cnt" : "") + '" data-act="go" data-route="' + route + '">' +
     '<div class="ic">' + icon + '</div>' +
     '<div class="tx"><b>' + title + '</b><span>' + sub + '</span></div>' +
     (count ? '<span class="cnt">' + count + '</span>' : '') + '</div>';
