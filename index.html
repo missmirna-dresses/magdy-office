@@ -41,7 +41,7 @@ html[data-mode="desktop"] .wrap{padding-bottom:40px}
 }
 .topbar .inner{max-width:var(--w);margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand .logo{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:var(--red-soft);border-radius:12px;border:1px solid #f6d5d1}
+.brand .logo{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:#f4f5f7;border-radius:12px;border:1px solid #e6e8ec;color:#2b323c}
 .brand .logo svg{width:28px;height:28px}
 .brand h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap}
 .brand p{margin:0;font-size:11.5px;color:var(--muted);white-space:nowrap}
@@ -54,7 +54,7 @@ html[data-mode="desktop"] .wrap{padding-bottom:40px}
 .iconbtn svg{width:19px;height:19px}
 .dot-badge{
   position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;border-radius:9px;
-  background:var(--red);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;font-weight:700
+  background:#2b323c;color:#fff;font-size:11px;display:grid;place-items:center;padding:0 4px;font-weight:700
 }
 
 /* ---------- tabs (desktop) ---------- */
@@ -62,7 +62,7 @@ html[data-mode="desktop"] .wrap{padding-bottom:40px}
 html[data-mode="desktop"] .tabs{display:block}
 .tabs .inner{max-width:var(--w);margin:0 auto;padding:0 14px;display:flex;gap:4px}
 .tabs a{padding:11px 14px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
-.tabs a.on{color:var(--red);border-bottom-color:var(--red);font-weight:700}
+.tabs a.on{color:#2b323c;border-bottom-color:#2b323c;font-weight:700}
 
 /* ---------- bottom nav (phone) ---------- */
 .bnav{
@@ -73,7 +73,7 @@ html[data-mode="desktop"] .tabs{display:block}
 html[data-mode="desktop"] .bnav{display:none}
 .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-size:10.5px;color:var(--muted)}
 .bnav a svg{width:21px;height:21px}
-.bnav a.on{color:var(--red);font-weight:700}
+.bnav a.on{color:#2b323c;font-weight:700}
 
 /* ---------- generic ---------- */
 .page-head{display:flex;align-items:center;gap:10px;margin:16px 0 12px}
@@ -100,9 +100,10 @@ hr.sep{border:0;border-top:1px solid var(--line);margin:12px 0}
   cursor:pointer;font-size:14.5px;font-weight:600;line-height:1.2;white-space:nowrap
 }
 .btn svg{width:17px;height:17px}
-.btn:active{transform:translateY(1px)}
-.btn.red{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 2px 6px rgba(179,38,30,.22)}
-.btn.red:active{background:var(--red-d)}
+.btn{box-shadow:0 2px 0 #e7e9ec}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 0 #e7e9ec}
+.btn.red{background:#2b323c;border-color:#2b323c;color:#fff;box-shadow:0 2px 0 #14181d,0 3px 8px rgba(20,24,29,.12)}
+.btn.red:active{background:#1f252d;box-shadow:0 1px 0 #14181d}
 .btn.ghost{background:#fff}
 .btn.soft{background:var(--red-soft);border-color:#f4d2ce;color:var(--red-d)}
 .btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
@@ -150,16 +151,17 @@ html[data-mode="desktop"] .tile.wide{grid-column:span 2}
 /* ---------- pills (home) ---------- */
 .pills{display:flex;flex-direction:column;gap:10px}
 html[data-mode="desktop"] .pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pill{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6e8ec;border-radius:999px;padding:9px 14px 9px 12px;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-.pill:active{background:#fafbfc}
+.pill{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e4e7eb;border-radius:999px;padding:9px 14px 9px 12px;cursor:pointer;box-shadow:0 3px 0 #e9ebee,0 1px 2px rgba(16,24,40,.03);transition:box-shadow .08s,transform .08s}
+.pill:active{background:#fafbfc;transform:translateY(2px);box-shadow:0 1px 0 #e9ebee}
 .pill .pc-ic{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid #e9ebef;background:#fbfbfc;display:grid;place-items:center;color:#6b7785}
 .pill .pc-ic svg{width:21px;height:21px}
 .pill .pc-tx{min-width:0;flex:1}
 .pill .pc-tx b{display:block;font-size:15px;font-weight:700;color:#16202c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill .pc-tx span{display:block;font-size:11.5px;color:#6b7785;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill .pc-badge{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#f1f2f4;color:#3f4854;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pill .pc-badge{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#f0f1f3;color:#39414c;font-size:12px;font-weight:700;display:grid;place-items:center}
 .pill .pc-chev{color:#c9ced5;font-size:19px;line-height:1}
-.pill.red{background:#b3261e;border-color:#b3261e;box-shadow:0 4px 12px rgba(179,38,30,.22)}
+.pill.red{background:#2b323c;border-color:#2b323c;box-shadow:0 3px 0 #14181d,0 4px 12px rgba(20,24,29,.14)}
+.pill.red:active{box-shadow:0 1px 0 #14181d}
 .pill.red .pc-ic{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
 .pill.red .pc-tx b{color:#fff}
 .pill.red .pc-tx span{color:rgba(255,255,255,.85)}
@@ -171,7 +173,7 @@ html[data-mode="desktop"] .stats{grid-template-columns:repeat(4,1fr)}
 .stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
 .stat b{display:block;font-size:20px;font-weight:800;line-height:1.2}
 .stat span{font-size:11.5px;color:var(--muted)}
-.stat.red b{color:var(--red)}
+.stat.red b{color:#2b323c}
 
 /* ---------- lists ---------- */
 .list{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
@@ -261,8 +263,8 @@ html[data-mode="desktop"] .sheet{border-radius:18px}
 .lightbox .close{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.15);border:0;color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
 
 /* ---------- banner ---------- */
-.banner{background:var(--red-soft);border:1px solid #f4d2ce;border-radius:14px;padding:12px 14px;margin-bottom:12px}
-.banner b{color:var(--red-d)}
+.banner{background:#f7f8f9;border:1px solid #e6e8ec;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.banner b{color:#2b323c}
 .banner .row{margin-top:8px}
 .banner.warn{background:var(--warn-soft);border-color:#f2dfb8}
 .banner.warn b{color:var(--warn)}
