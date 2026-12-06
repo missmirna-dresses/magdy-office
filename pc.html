@@ -402,6 +402,10 @@ html[data-mode="desktop"] .tl-acts{grid-template-columns:repeat(4,1fr)}
 .tl-row .thumbs img{width:38px;height:38px;border-radius:7px;object-fit:cover;border:1px solid var(--line)}
 .tl-row .del{flex:0 0 auto;width:26px;height:26px;border:0;background:transparent;color:#8aa7bb;display:grid;place-items:center;cursor:pointer}
 .tl-row .del svg{width:16px;height:16px}
+.fieldico{position:relative}
+.fieldico input{padding-left:46px}
+.fieldico .ico-btn{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:1px solid #d5e7f6;background:#eaf3fb;color:#2a7fb8;border-radius:9px;display:grid;place-items:center;cursor:pointer;padding:0}
+.fieldico .ico-btn svg{width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -1124,8 +1128,8 @@ function viewSessionForm(sid, preset){
   h += '<div class="card">';
   h += '<div>' +
     '<div class="field"><label>اسم العميل *</label>' +
-      '<div class="row"><input type="text" name="clientName" id="clientNameInput" list="clientsList" required value="' + esc(name) + '" placeholder="اكتب الاسم أو اختاره من القايمة" autocomplete="off" style="flex:1">' +
-      '<button type="button" class="btn sm ghost" data-act="pickClient">' + IC.users + ' الأسماء</button></div>' +
+      '<div class="fieldico"><input type="text" name="clientName" id="clientNameInput" list="clientsList" required value="' + esc(name) + '" placeholder="اكتب الاسم أو اختاره من القايمة" autocomplete="off">' +
+      '<button type="button" class="ico-btn" data-act="pickClient" aria-label="الأسماء" title="اختار من الأسماء">' + IC.users + '</button></div>' +
     '<datalist id="clientsList">' + db.clients.map(function(x){ return '<option value="' + esc(x.name) + '" label="' + esc(x.phone||"") + '"></option>'; }).join("") + '</datalist></div>' +
     '<div class="field"><label>التليفون *</label><input type="tel" name="phone" inputmode="tel" required value="' + esc(phone) + '" placeholder="01xxxxxxxxx"></div>' +
     '</div>';
