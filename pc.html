@@ -372,6 +372,36 @@ html[data-mode="desktop"] .tl-acts{grid-template-columns:repeat(4,1fr)}
 .tl-text{font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .tl-papers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
 .tl-papers .paper{aspect-ratio:1/1}
+/* ===== صفحة الجلسة: تابات وسطور مضغوطة ===== */
+.nextapp{background:#e8f2fb;border:1px solid #d5e7f6;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#164e70;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nextapp b{font-size:13.5px;font-variant-numeric:tabular-nums}
+.subtabs{display:flex;gap:4px;margin:2px 0 12px;border-bottom:1px solid var(--line)}
+.subtabs button{flex:1;background:transparent;border:0;border-bottom:2px solid transparent;padding:9px 4px;font-size:13px;color:var(--muted);font-weight:600;cursor:pointer}
+.subtabs button.on{color:#2a7fb8;border-bottom-color:#2a7fb8;font-weight:700}
+.compact{padding:0 14px}
+.compact .ln{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef5fb;font-size:13.5px}
+.compact .ln:last-child{border-bottom:0}
+.compact .ln span{flex:0 0 30%;font-size:12px;color:var(--muted)}
+.compact .ln b{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.iconrow{display:flex;gap:6px;margin:8px 0 4px}
+.iconrow .ib{flex:1;min-width:0}
+.ib{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 2px 0 #1e5f8a;cursor:pointer;text-decoration:none}
+.ib svg{width:18px;height:18px;color:#2a7fb8}
+.ib span{font-size:10.5px;color:var(--ink);font-weight:600;white-space:nowrap}
+.ib.primary{background:#2a7fb8;border-color:#2a7fb8;box-shadow:0 2px 0 #2a7fb8}
+.ib.primary svg,.ib.primary span{color:#fff}
+.msec{font-size:12.5px;color:var(--muted);font-weight:700;margin:14px 0 6px}
+.tl-list{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.tl-row{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid #eef5fb;font-size:13px;align-items:flex-start;background:#fff}
+.tl-row:last-child{border-bottom:0}
+.tl-row .d{flex:0 0 56px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+.tl-row .x{flex:1;min-width:0}
+.tl-row .x em{font-style:normal;display:block;font-weight:700;font-size:12.5px;color:#164e70;margin-bottom:1px}
+.tl-row .x .tt{display:block;word-break:break-word}
+.tl-row .thumbs{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.tl-row .thumbs img{width:38px;height:38px;border-radius:7px;object-fit:cover;border:1px solid var(--line)}
+.tl-row .del{flex:0 0 auto;width:26px;height:26px;border:0;background:transparent;color:#8aa7bb;display:grid;place-items:center;cursor:pointer}
+.tl-row .del svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -1128,46 +1158,54 @@ function viewSession(id){
   var s = sessionById(id);
   if(!s) return '<div class="card empty">الجلسة مش موجودة</div>';
   var c = clientById(s.clientId);
-  var h = '<div class="page-head"><button class="iconbtn" data-act="back">' + IC.back + '</button>' +
-    '<div class="grow"><h2>' + esc(c ? c.name : "—") + '</h2><p class="sub">' + longD(s.date) + (s.time ? " • " + fmtT(s.time) : "") + '</p></div>' + chip(s) + '</div>';
-
-  h += '<div class="card">' +
-    row2("العميل", esc(c ? c.name : "—")) +
-    row2("التليفون", esc(s.phone || (c ? c.phone : "") || "—")) +
-    row2("المحكمة", s.court || "—") +
-    row2("رقم القضية", s.caseNo || "—") +
-    row2("الموضوع", s.subject || "—") +
-    row2("التاريخ", fmtD(s.date) + (s.time ? " — " + fmtT(s.time) : "")) +
-  '</div>';
-
   var nx = nextCaseSession(s);
-  if(nx && nx.id !== s.id){
-    h += '<div class="banner"><span class="small">الجلسة القادمة للقضية: <b>' + longD(nx.date) + '</b>' + (nx.time ? " — " + fmtT(nx.time) : "") + '</span>' +
-      '<div class="row" style="margin-top:6px"><button class="btn sm" data-act="openSession" data-id="' + nx.id + '">فتح الجلسة القادمة</button></div></div>';
+  var tab = ui.sessTab || "data";
+  var h = '<div class="page-head"><button class="iconbtn" data-act="back" style="width:34px;height:34px">' + IC.back + '</button>' +
+    '<div class="grow"><h2>' + esc(c ? c.name : "—") + '</h2><p class="sub">' + esc(s.court || "—") + (s.caseNo ? " • قضية \u2066" + esc(s.caseNo) + "\u2069" : '') + '</p></div>' + chip(s) + '</div>';
+
+  h += '<div class="nextapp"><span>الموعد القادم</span><b>' + (nx ? fmtD(nx.date) + (nx.time ? " — " + fmtT(nx.time) : "") : "مفيش") + '</b></div>';
+
+  h += '<div class="subtabs">' +
+    [["data","البيانات"],["log","السجل"],["papers","الأوراق"]].map(function(t){
+      return '<button class="' + (tab === t[0] ? "on" : "") + '" data-act="sessTab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join("") + '</div>';
+
+  if(tab === "data"){
+    h += '<div class="card compact">' +
+      '<div class="ln"><span>التاريخ</span><b>' + longD(s.date) + (s.time ? " — " + fmtT(s.time) : "") + '</b></div>' +
+      '<div class="ln"><span>المحكمة</span><b>' + esc(s.court || "—") + '</b></div>' +
+      '<div class="ln"><span>رقم القضية</span><b class="mono">' + esc(s.caseNo || "—") + '</b></div>' +
+      '<div class="ln"><span>الموضوع</span><b>' + esc(s.subject || "—") + '</b></div>' +
+      '<div class="ln"><span>التليفون</span><b class="mono">' + esc(s.phone || (c ? c.phone : "") || "—") + '</b></div>' +
+      '</div>';
+    h += '<div class="iconrow">' +
+      '<div class="ib" data-act="editSession" data-id="' + s.id + '">' + IC.pencil + '<span>تعديل</span></div>' +
+      '<div class="ib" data-act="printSession" data-id="' + s.id + '">' + IC.print + '<span>طباعة</span></div>' +
+      (c && c.phone ? '<a class="ib" target="_blank" href="' + waLink(c.phone, sessionWaText(s, c)) + '">' + IC.wa + '<span>إرسال</span></a>' : '') +
+      (s.status !== "done" ? '<div class="ib" data-act="setStatus" data-id="' + s.id + '" data-status="done">' + IC.gavel + '<span>تمت</span></div>' : '') +
+      (s.status !== "post" ? '<div class="ib" data-act="setStatus" data-id="' + s.id + '" data-status="post">' + IC.clock + '<span>مؤجلة</span></div>' : '') +
+      '</div>';
+    h += '<div class="msec">إضافة على القضية</div><div class="iconrow">' +
+      '<div class="ib primary" data-act="postpone" data-id="' + s.id + '">' + IC.cal + '<span>ميعاد جديد</span></div>' +
+      '<div class="ib" data-act="tlDetail" data-id="' + s.id + '">' + IC.pencil + '<span>تفاصيل</span></div>' +
+      '<div class="ib" data-act="tlPaper" data-id="' + s.id + '">' + IC.cam + '<span>صور</span></div>' +
+      '<div class="ib" data-act="tlFee" data-id="' + s.id + '">' + IC.money + '<span>أتعاب</span></div>' +
+      '</div>';
+    if(c) h += '<div class="msec">العميل</div><div class="tl-list"><div class="tl-row" data-act="openClient" data-id="' + c.id + '" style="cursor:pointer;align-items:center">' +
+      '<div class="x"><em>' + esc(c.name) + '</em><span class="tt">' + esc(c.phone || "") + '</span></div>' +
+      '<span class="tiny" style="color:#2a7fb8;font-weight:700">فتح</span></div></div>';
+  } else if(tab === "log"){
+    h += '<div class="iconrow" style="margin:0 0 10px">' +
+      '<div class="ib primary" data-act="postpone" data-id="' + s.id + '">' + IC.cal + '<span>ميعاد جديد</span></div>' +
+      '<div class="ib" data-act="tlDetail" data-id="' + s.id + '">' + IC.pencil + '<span>تفاصيل</span></div>' +
+      '<div class="ib" data-act="tlPaper" data-id="' + s.id + '">' + IC.cam + '<span>صور</span></div>' +
+      '<div class="ib" data-act="tlFee" data-id="' + s.id + '">' + IC.money + '<span>أتعاب</span></div>' +
+      '</div>';
+    h += timelineHTML(s);
+  } else {
+    h += '<div class="msec">أوراق الجلسة</div>' + papersHTML("session", s.id, s.papers);
+    h += '<div class="msec">ملاحظات الجلسة</div>' + notesHTML("session", s.id, s.notes);
   }
-
-  h += '<div class="btn-row" style="margin-bottom:12px">' +
-    '<button class="btn red sm" data-act="editSession" data-id="' + s.id + '">' + IC.pencil + ' تعديل</button>' +
-    '<button class="btn ghost sm" data-act="printSession" data-id="' + s.id + '">' + IC.print + ' ورقة الجلسة</button>' +
-    (c && c.phone ? '<a class="btn ghost sm" target="_blank" href="' + waLink(c.phone, sessionWaText(s,c)) + '">' + IC.wa + ' إرسال للعميل</a>' : '') +
-    (s.status !== "done" ? '<button class="btn ghost sm" data-act="setStatus" data-id="' + s.id + '" data-status="done">تمت</button>' : '') +
-    (s.status !== "post" ? '<button class="btn ghost sm" data-act="setStatus" data-id="' + s.id + '" data-status="post">مؤجلة</button>' : '') +
-  '</div>';
-
-  if(c) h += '<div class="card tight"><div class="row" data-act="openClient" data-id="' + c.id + '" style="cursor:pointer">' +
-    '<div class="av">' + esc(initials(c.name)) + '</div><div class="it-main"><b>' + esc(c.name) + '</b><span>' + esc(c.phone||"") + '</span></div>' +
-    '<span class="tiny" style="color:var(--red)">فتح العميل</span></div></div>';
-
-  h += '<h3 class="sec">إضافة على القضية</h3>' +
-    '<div class="tl-acts">' +
-      '<button class="btn sm" data-act="postpone" data-id="' + s.id + '">' + IC.cal + ' ميعاد جديد</button>' +
-      '<button class="btn sm" data-act="tlDetail" data-id="' + s.id + '">' + IC.pencil + ' تفاصيل</button>' +
-      '<button class="btn sm" data-act="tlPaper" data-id="' + s.id + '">' + IC.cam + ' صور</button>' +
-      '<button class="btn sm" data-act="tlFee" data-id="' + s.id + '">' + IC.money + ' أتعاب</button>' +
-    '</div>';
-  h += '<h3 class="sec">سجل القضية</h3>' + timelineHTML(s);
-  h += '<h3 class="sec">أوراق الجلسة</h3>' + papersHTML("session", s.id, s.papers);
-  h += '<h3 class="sec">ملاحظات الجلسة</h3>' + notesHTML("session", s.id, s.notes);
   return h;
 }
 function row2(k, v){
@@ -1187,30 +1225,26 @@ function timelineHTML(s){
   });
   if(!items.length) return '<div class="card empty">مفيش سجل للقضية دي لسه</div>';
   var next = nextCaseSession(s);
-  var h = '<div class="tl">';
+  var h = '<div class="tl-list">';
   items.forEach(function(it){
     if(it.kind === "session"){
       var x = it.obj;
-      h += '<div class="tl-item session"><span class="dot"></span>' +
-        '<div class="tl-card" data-act="openSession" data-id="' + x.id + '" style="cursor:pointer">' +
-        '<div class="tl-top"><span class="tl-kind">جلسة</span><span class="tl-date mono">' + fmtD(x.date) + (x.time ? " — " + fmtT(x.time) : "") + '</span>' + chip(x) + '</div>' +
-        (x.subject ? '<div class="tl-text">' + esc(x.subject) + '</div>' : '') +
-        '<div class="tiny muted" style="margin-top:4px">' + esc(x.court || "—") + (x.caseNo ? " • قضية " + esc(x.caseNo) : '') + '</div>' +
-        (next && next.id === x.id ? '<div class="tiny" style="color:#164e70;font-weight:700;margin-top:4px">الجلسة القادمة</div>' : '') +
-        '</div></div>';
+      h += '<div class="tl-row" data-act="openSession" data-id="' + x.id + '" style="cursor:pointer">' +
+        '<div class="d">' + fmtD(x.date) + '</div>' +
+        '<div class="x"><em>جلسة' + (next && next.id === x.id ? ' — القادمة' : '') + ' · ' + stLabel(x.status) + '</em>' +
+        '<span class="tt">' + esc(x.subject || "—") + '</span>' +
+        '<div class="tiny muted" style="margin-top:2px">' + esc(x.court || "") + (x.time ? " • " + fmtT(x.time) : "") + '</div></div></div>';
     } else {
       var e = it.obj;
-      var papers = (e.papers||[]).map(function(pp){
-        return '<div class="paper" data-act="viewPaper" data-src="' + pp.src + '"><img src="' + pp.src + '" alt=""></div>';
+      var thumbs = (e.papers||[]).map(function(pp){
+        return '<img src="' + pp.src + '" alt="" data-act="viewPaper" data-src="' + pp.src + '">';
       }).join("");
-      h += '<div class="tl-item ' + e.kind + '"><span class="dot"></span><div class="tl-card">' +
-        '<div class="tl-top"><span class="tl-kind">' + tlLabel(e.kind) + '</span><span class="tl-date mono">' + fmtD(e.date) + '</span>' +
-        (e.kind === "fee" ? '<span class="tl-amt">' + money(e.amount) + '</span>' : '') +
-        '<span class="grow"></span>' +
-        '<button class="iconbtn" style="width:26px;height:26px;border:0;background:transparent;color:#8aa7bb" data-act="delEntry" data-id="' + e.id + '">' + IC.trash + '</button></div>' +
-        (e.text ? '<div class="tl-text">' + esc(e.text) + '</div>' : '') +
-        (papers ? '<div class="tl-papers">' + papers + '</div>' : '') +
-        '</div></div>';
+      h += '<div class="tl-row">' +
+        '<div class="d">' + fmtD(e.date) + '</div>' +
+        '<div class="x"><em>' + tlLabel(e.kind) + (e.kind === "fee" ? " " + money(e.amount) : "") + '</em>' +
+        (e.text ? '<span class="tt">' + esc(e.text) + '</span>' : '') +
+        (thumbs ? '<div class="thumbs">' + thumbs + '</div>' : '') + '</div>' +
+        '<button class="del" data-act="delEntry" data-id="' + e.id + '">' + IC.trash + '</button></div>';
     }
   });
   h += '</div>';
@@ -1503,7 +1537,8 @@ document.addEventListener("click", function(e){
   if(act === "go"){ go(el.dataset.route); return; }
   if(act === "back"){ history.length > 1 ? history.back() : go("home"); return; }
   if(act === "openClient"){ go("client/" + id); return; }
-  if(act === "openSession"){ go("session/" + id); return; }
+  if(act === "openSession"){ ui.sessTab = "data"; go("session/" + id); return; }
+  if(act === "sessTab"){ ui.sessTab = el.dataset.tab; render(); return; }
   if(act === "editSession"){ go("session/" + id + "/edit"); return; }
   if(act === "newClient"){ clientForm(null); return; }
   if(act === "editClient"){ clientForm(id); return; }
@@ -1949,4 +1984,4 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 tickReminders();
 </script>
 </body>
-    </html>
+  </html>
