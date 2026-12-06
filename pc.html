@@ -354,6 +354,24 @@ input:focus,textarea:focus,select:focus{border-color:#8aa7bb;box-shadow:0 0 0 3p
 .sheet{background:#fff}
 .tabs a.on{color:#2a7fb8;border-bottom-color:#2a7fb8}
 
+/* ===== سجل القضية (خط زمني) ===== */
+.tl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
+.tl-acts .btn{width:100%;justify-content:center;font-size:13px;padding:10px 6px;gap:5px}
+html[data-mode="desktop"] .tl-acts{grid-template-columns:repeat(4,1fr)}
+.tl{position:relative;padding-right:22px}
+.tl:before{content:"";position:absolute;right:7px;top:10px;bottom:10px;width:2px;background:#dbeaf7;border-radius:2px}
+.tl-item{position:relative;margin-bottom:10px}
+.tl-item .dot{position:absolute;right:-20px;top:14px;width:11px;height:11px;border-radius:50%;background:#2a7fb8;border:2px solid #fff;box-shadow:0 0 0 1px #cfe2f2}
+.tl-item.detail .dot{background:#fff;border-color:#2a7fb8}
+.tl-item.fee .dot{background:#164e70}
+.tl-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;box-shadow:var(--shadow)}
+.tl-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px}
+.tl-kind{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e6f1fa;color:#164e70;flex:0 0 auto}
+.tl-date{font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.tl-amt{font-weight:800;color:#164e70;font-variant-numeric:tabular-nums;font-size:13.5px}
+.tl-text{font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.tl-papers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.tl-papers .paper{aspect-ratio:1/1}
 </style>
 </head>
 <body>
@@ -576,9 +594,32 @@ function ensureFin(cid, caseNo, court){
   db.finance.push(f);
   return f;
 }
+/* ---------- case timeline ---------- */
+function caseKeyOf(s){ return s ? (s.clientId + "|" + (s.caseNo || ("s:" + s.id))) : ""; }
+function caseSessions(s){
+  if(!s) return [];
+  return db.sessions.filter(function(x){
+    if(x.clientId !== s.clientId) return false;
+    if(s.caseNo) return (x.caseNo||"") === s.caseNo;
+    return x.id === s.id;
+  }).sort(function(a,b){ return (a.date + (a.time||"")) < (b.date + (b.time||"")) ? 1 : -1; });
+}
+function caseEntries(s){
+  if(!s) return [];
+  var k = caseKeyOf(s);
+  return (db.entries||[]).filter(function(e){ return e.key === k; });
+}
+function nextCaseSession(s){
+  var t = todayISO();
+  var up = caseSessions(s).filter(function(x){ return x.status === "up" && x.date >= t; })
+    .sort(function(a,b){ return (a.date + (a.time||"")) < (b.date + (b.time||"")) ? -1 : 1; });
+  return up[0] || null;
+}
+
 function migrate(){
   var changed = false;
   if(!db.finance){ db.finance = []; changed = true; }
+  if(!db.entries){ db.entries = []; changed = true; }
   db.sessions.forEach(function(s){
     if((+s.fees||0) || (+s.paid||0)){
       var f = ensureFin(s.clientId, s.caseNo, s.court);
@@ -1074,6 +1115,12 @@ function viewSession(id){
     row2("التاريخ", fmtD(s.date) + (s.time ? " — " + fmtT(s.time) : "")) +
   '</div>';
 
+  var nx = nextCaseSession(s);
+  if(nx && nx.id !== s.id){
+    h += '<div class="banner"><span class="small">الجلسة القادمة للقضية: <b>' + longD(nx.date) + '</b>' + (nx.time ? " — " + fmtT(nx.time) : "") + '</span>' +
+      '<div class="row" style="margin-top:6px"><button class="btn sm" data-act="openSession" data-id="' + nx.id + '">فتح الجلسة القادمة</button></div></div>';
+  }
+
   h += '<div class="btn-row" style="margin-bottom:12px">' +
     '<button class="btn red sm" data-act="editSession" data-id="' + s.id + '">' + IC.pencil + ' تعديل</button>' +
     '<button class="btn ghost sm" data-act="printSession" data-id="' + s.id + '">' + IC.print + ' ورقة الجلسة</button>' +
@@ -1086,12 +1133,107 @@ function viewSession(id){
     '<div class="av">' + esc(initials(c.name)) + '</div><div class="it-main"><b>' + esc(c.name) + '</b><span>' + esc(c.phone||"") + '</span></div>' +
     '<span class="tiny" style="color:var(--red)">فتح العميل</span></div></div>';
 
+  h += '<h3 class="sec">إضافة على القضية</h3>' +
+    '<div class="tl-acts">' +
+      '<button class="btn sm" data-act="postpone" data-id="' + s.id + '">' + IC.cal + ' ميعاد جديد</button>' +
+      '<button class="btn sm" data-act="tlDetail" data-id="' + s.id + '">' + IC.pencil + ' تفاصيل</button>' +
+      '<button class="btn sm" data-act="tlPaper" data-id="' + s.id + '">' + IC.cam + ' صور</button>' +
+      '<button class="btn sm" data-act="tlFee" data-id="' + s.id + '">' + IC.money + ' أتعاب</button>' +
+    '</div>';
+  h += '<h3 class="sec">سجل القضية</h3>' + timelineHTML(s);
   h += '<h3 class="sec">أوراق الجلسة</h3>' + papersHTML("session", s.id, s.papers);
   h += '<h3 class="sec">ملاحظات الجلسة</h3>' + notesHTML("session", s.id, s.notes);
   return h;
 }
 function row2(k, v){
   return '<div class="row" style="padding:6px 0;align-items:flex-start"><div style="flex:0 0 38%;font-size:12.5px;color:var(--muted)">' + k + '</div><div style="flex:1;font-weight:600">' + v + '</div></div>';
+}
+
+/* ================= case timeline ================= */
+function tlLabel(k){ return k === "fee" ? "أتعاب" : k === "paper" ? "صور" : "تفاصيل"; }
+function timelineHTML(s){
+  var items = [];
+  caseSessions(s).forEach(function(x){ items.push({ kind:"session", date:x.date, time:x.time||"", at:x.createdAt||"", obj:x }); });
+  caseEntries(s).forEach(function(e){ items.push({ kind:e.kind, date:e.date, time:"", at:e.at||"", obj:e }); });
+  items.sort(function(a,b){
+    var ka = a.date + " " + (a.time || "99:99"), kb = b.date + " " + (b.time || "99:99");
+    if(ka !== kb) return ka < kb ? 1 : -1;
+    return (a.at||"") < (b.at||"") ? 1 : -1;
+  });
+  if(!items.length) return '<div class="card empty">مفيش سجل للقضية دي لسه</div>';
+  var next = nextCaseSession(s);
+  var h = '<div class="tl">';
+  items.forEach(function(it){
+    if(it.kind === "session"){
+      var x = it.obj;
+      h += '<div class="tl-item session"><span class="dot"></span>' +
+        '<div class="tl-card" data-act="openSession" data-id="' + x.id + '" style="cursor:pointer">' +
+        '<div class="tl-top"><span class="tl-kind">جلسة</span><span class="tl-date mono">' + fmtD(x.date) + (x.time ? " — " + fmtT(x.time) : "") + '</span>' + chip(x) + '</div>' +
+        (x.subject ? '<div class="tl-text">' + esc(x.subject) + '</div>' : '') +
+        '<div class="tiny muted" style="margin-top:4px">' + esc(x.court || "—") + (x.caseNo ? " • قضية " + esc(x.caseNo) : '') + '</div>' +
+        (next && next.id === x.id ? '<div class="tiny" style="color:#164e70;font-weight:700;margin-top:4px">الجلسة القادمة</div>' : '') +
+        '</div></div>';
+    } else {
+      var e = it.obj;
+      var papers = (e.papers||[]).map(function(pp){
+        return '<div class="paper" data-act="viewPaper" data-src="' + pp.src + '"><img src="' + pp.src + '" alt=""></div>';
+      }).join("");
+      h += '<div class="tl-item ' + e.kind + '"><span class="dot"></span><div class="tl-card">' +
+        '<div class="tl-top"><span class="tl-kind">' + tlLabel(e.kind) + '</span><span class="tl-date mono">' + fmtD(e.date) + '</span>' +
+        (e.kind === "fee" ? '<span class="tl-amt">' + money(e.amount) + '</span>' : '') +
+        '<span class="grow"></span>' +
+        '<button class="iconbtn" style="width:26px;height:26px;border:0;background:transparent;color:#8aa7bb" data-act="delEntry" data-id="' + e.id + '">' + IC.trash + '</button></div>' +
+        (e.text ? '<div class="tl-text">' + esc(e.text) + '</div>' : '') +
+        (papers ? '<div class="tl-papers">' + papers + '</div>' : '') +
+        '</div></div>';
+    }
+  });
+  h += '</div>';
+  return h;
+}
+function tlPapersHTML(){
+  var h = '<div class="papers" id="tlPapersBox">';
+  (ui.tlPapers||[]).forEach(function(pp){
+    h += '<div class="paper"><img src="' + pp.src + '" alt=""><button type="button" class="x" data-act="delTlPaper" data-pid="' + pp.id + '">×</button></div>';
+  });
+  h += '<div class="addpaper" data-act="addTlPaper">' + IC.cam + '<span>إضافة صورة</span></div></div>';
+  return h;
+}
+function tlSheet(s, kind){
+  var c = clientById(s.clientId);
+  var title = kind === "fee" ? "أتعاب إضافية" : kind === "paper" ? "صور جديدة" : "تفاصيل جديدة";
+  var h = '<h3>' + title + '</h3><p class="small muted" style="margin:0 0 10px">' + esc(c ? c.name : "") +
+    (s.caseNo ? " — قضية \u2066" + esc(s.caseNo) + "\u2069" : "") + (s.court ? " • " + esc(s.court) : "") + '</p>';
+  h += '<form data-form="tl" data-id="' + s.id + '" data-kind="' + kind + '">';
+  h += '<div class="field"><label>التاريخ</label><input type="date" name="date" value="' + todayISO() + '"></div>';
+  if(kind === "detail"){
+    h += '<div class="field"><label>التفاصيل *</label><textarea name="text" required placeholder="مثال: المحكمة قررت التأجيل لجلسة 12/1 لسماع الشهود"></textarea></div>';
+  }
+  if(kind === "fee"){
+    h += '<div class="field"><label>نوع الأتعاب</label><input type="text" name="label" placeholder="مثال: أتعاب استئناف"></div>';
+    h += '<div class="field"><label>المبلغ *</label><input type="number" name="amount" min="0" step="100" required inputmode="numeric" placeholder="0"></div>';
+    h += '<div class="hint" style="margin-bottom:8px">هتتسجل في المالية كأتعاب إضافية على نفس القضية.</div>';
+  }
+  if(kind === "paper"){
+    ui.tlPapers = [];
+    h += '<div class="field"><label>الصور</label><div class="hint" style="margin-bottom:6px">صوّر الورق بالكاميرا أو اختار من الاستوديو</div>' + tlPapersHTML() + '</div>';
+    h += '<div class="field"><label>وصف (اختياري)</label><input type="text" name="text" placeholder="مثال: إيصال أتعاب / محضر جلسة"></div>';
+  }
+  h += '<div class="btn-row sheet-actions"><button class="btn red block" type="submit">حفظ</button><button class="btn ghost" type="button" data-act="closeModal">إلغاء</button></div>';
+  h += '</form>';
+  openSheet(h);
+}
+function postponeSheet(s){
+  var c = clientById(s.clientId);
+  var base = (s.date && s.date >= todayISO()) ? s.date : todayISO();
+  openSheet('<h3>ميعاد جديد (تأجيل)</h3><p class="small muted" style="margin:0 0 10px">' + esc(c ? c.name : "") + ' — ' + longD(s.date) + '</p>' +
+    '<form data-form="postpone" data-id="' + s.id + '">' +
+    '<div class="two"><div class="field"><label>التاريخ الجديد *</label><input type="date" name="date" required value="' + addDays(base, 14) + '"></div>' +
+    '<div class="field"><label>الوقت</label><input type="time" name="time" value="' + (s.time || "10:00") + '"></div></div>' +
+    '<div class="field"><label>الموضوع / السبب</label><input type="text" name="subject" placeholder="مثال: استكمال مرافعة"></div>' +
+    '<div class="field"><label>المحكمة</label><input type="text" name="court" value="' + esc(s.court || "") + '"></div>' +
+    '<div class="hint" style="margin-bottom:10px">الجلسة الحالية هتتحول لـ«مؤجلة»، والميعاد الجديد هيبقى الجلسة القادمة للقضية.</div>' +
+    '<div class="btn-row sheet-actions"><button class="btn red block" type="submit">حفظ الميعاد</button><button class="btn ghost" type="button" data-act="closeModal">إلغاء</button></div></form>');
 }
 
 /* ================= finance ================= */
@@ -1209,6 +1351,20 @@ function printSession(id){
     '<tr><td class="k">التليفون</td><td>' + esc(s.phone || (c ? c.phone : "")) + '</td></tr>' +
     '</table>' +
     '<h4>ملاحظات</h4><div class="notes">' + esc((s.notes||[]).map(function(n){ return "• " + n.text; }).join("\n")) + '</div>';
+  var tlRows = [];
+  caseSessions(s).forEach(function(x){ tlRows.push({ d:x.date, t:"جلسة — " + (x.subject||"") + " (" + stLabel(x.status) + ")" }); });
+  caseEntries(s).forEach(function(e){
+    var t2 = tlLabel(e.kind);
+    if(e.kind === "fee") t2 += " " + money(e.amount) + (e.label ? " — " + e.label : "");
+    else if(e.text) t2 += " — " + e.text;
+    tlRows.push({ d:e.date, t:t2 });
+  });
+  tlRows.sort(function(a,b){ return a.d < b.d ? 1 : -1; });
+  if(tlRows.length){
+    inner += '<h4>سجل القضية</h4><table>' + tlRows.map(function(r){
+      return '<tr><td class="k">' + fmtD(r.d) + '</td><td>' + esc(r.t) + '</td></tr>';
+    }).join("") + '</table>';
+  }
   printSheet(inner);
 }
 function printClient(id){
@@ -1371,6 +1527,30 @@ document.addEventListener("click", function(e){
     if(frm){ if(frm.reportValidity()){ if(frm.requestSubmit) frm.requestSubmit(); else frm.submit(); } }
     return;
   }
+  if(act === "postpone"){ var ps = sessionById(id); if(ps) postponeSheet(ps); return; }
+  if(act === "tlDetail"){ var ds = sessionById(id); if(ds) tlSheet(ds, "detail"); return; }
+  if(act === "tlPaper"){ var pps = sessionById(id); if(pps) tlSheet(pps, "paper"); return; }
+  if(act === "tlFee"){ var fes = sessionById(id); if(fes) tlSheet(fes, "fee"); return; }
+  if(act === "addTlPaper"){ ui.paperTarget = { scope:"tl" }; document.getElementById("paperInput").click(); return; }
+  if(act === "delTlPaper"){
+    e.stopPropagation();
+    var dp = el.dataset.pid;
+    ui.tlPapers = (ui.tlPapers||[]).filter(function(x){ return x.id !== dp; });
+    var dn = el.closest(".paper"); if(dn) dn.remove();
+    return;
+  }
+  if(act === "delEntry"){
+    var de = (db.entries||[]).filter(function(x){ return x.id === id; })[0];
+    if(!de) return;
+    if(!confirm("تحذف السطر ده من سجل القضية؟")) return;
+    if(de.kind === "fee" && de.finExtraId){
+      var ff0 = (db.finance||[]).filter(function(x){ return x.id === de.finId; })[0];
+      if(ff0) ff0.extras = (ff0.extras||[]).filter(function(x){ return x.id !== de.finExtraId; });
+    }
+    db.entries = (db.entries||[]).filter(function(x){ return x.id !== id; });
+    save(); render(); toast("اتحذف من السجل");
+    return;
+  }
   if(act === "pickCourt"){ courtPicker(); return; }
   if(act === "pickClient"){ clientPicker(); return; }
   if(act === "setClient"){
@@ -1409,14 +1589,14 @@ document.addEventListener("click", function(e){
   if(act === "import"){ document.getElementById("importFile").click(); return; }
   if(act === "clearDemo"){
     if(confirm("هتمسح البيانات التجريبية كلها وتبدأ فاضي. متأكد؟")){
-      db = { version:1, demo:false, office: db.office, clients: [], sessions: [] };
+      db = { version:1, demo:false, office: db.office, clients: [], sessions: [], finance: [], entries: [] };
       save(); render(); toast("البيانات التجريبية اتمسحت");
     }
     return;
   }
   if(act === "clearAll"){
     if(confirm("ده هيمسح كل العملاء والجلسات. متأكد؟") && confirm("تأكيد أخير: امسح كل حاجة؟")){
-      db = { version:1, demo:false, office: db.office, clients: [], sessions: [] };
+      db = { version:1, demo:false, office: db.office, clients: [], sessions: [], finance: [], entries: [] };
       save(); render(); toast("اتمسح كله");
     }
     return;
@@ -1462,7 +1642,7 @@ document.addEventListener("submit", function(e){
       db.clients.push(nc);
       ui.presetClient = nc.id;
     }
-    save(); closeModal(); render(); toast("اتحفظ");
+    save(); closeModal(); go("home"); toast("اتحفظ");
     return;
   }
 
@@ -1485,7 +1665,7 @@ document.addEventListener("submit", function(e){
       s.papers = (ui.draftPapers || []).slice();
       if(note){ s.notes = s.notes || []; s.notes.unshift({ id: uid("n"), text: note, at: todayISO() }); }
       if(s.caseNo) ensureFin(cl.id, s.caseNo, s.court);
-      save(); go("session/" + sid); toast("اتحفظ التعديل");
+      save(); go("home"); toast("اتحفظ التعديل");
     } else {
       var ns = {
         id: uid("s"), clientId: cl.id, phone: ph, date: d.date, time: d.time,
@@ -1496,8 +1676,45 @@ document.addEventListener("submit", function(e){
       db.sessions.push(ns);
       if(ns.caseNo) ensureFin(cl.id, ns.caseNo, ns.court);
       ui.draftPapers = []; ui.presetDate = null; ui.presetClient = null;
-      save(); go("session/" + ns.id); toast("اتحفظت الجلسة");
+      save(); go("home"); toast("اتحفظت الجلسة");
     }
+    return;
+  }
+
+  if(f.dataset.form === "postpone"){
+    var oldS = sessionById(f.dataset.id);
+    if(!oldS) return;
+    var nc = {
+      id: uid("s"), clientId: oldS.clientId, phone: oldS.phone || "", date: d.date, time: d.time,
+      court: (d.court||"").trim(), caseNo: oldS.caseNo || "", subject: (d.subject||"").trim(),
+      status: "up", notes: [], papers: [], createdAt: todayISO()
+    };
+    db.sessions.push(nc);
+    oldS.status = "post";
+    if(nc.caseNo) ensureFin(nc.clientId, nc.caseNo, nc.court);
+    save(); go("session/" + nc.id); toast("اتحدد الميعاد الجديد");
+    return;
+  }
+
+  if(f.dataset.form === "tl"){
+    var ts = sessionById(f.dataset.id);
+    if(!ts) return;
+    var kind = f.dataset.kind;
+    if(!db.entries) db.entries = [];
+    var entry = { id: uid("e"), key: caseKeyOf(ts), kind: kind, date: d.date || todayISO(),
+      text: (d.text||"").trim(), amount: (+d.amount||0), label: (d.label||"").trim(),
+      papers: (kind === "paper" ? (ui.tlPapers||[]).slice() : []), at: todayISO() };
+    if(kind === "paper" && !entry.papers.length && !entry.text){ toast("اختار صورة الأول"); return; }
+    if(kind === "fee"){
+      var fin = ensureFin(ts.clientId, ts.caseNo, ts.court);
+      var ex = { id: uid("e"), label: entry.label || "أتعاب إضافية", amount: entry.amount, at: entry.date };
+      fin.extras = fin.extras || []; fin.extras.push(ex);
+      entry.finId = fin.id; entry.finExtraId = ex.id;
+    }
+    db.entries.push(entry);
+    ui.tlPapers = [];
+    save(); closeModal(); render();
+    toast(kind === "fee" ? "اتضافت الأتعاب واتسجلت في المالية" : "اتضاف في سجل القضية");
     return;
   }
 
@@ -1531,12 +1748,26 @@ document.addEventListener("change", function(e){
         var data = JSON.parse(fr.result);
         if(!data || !data.clients || !data.sessions) throw new Error("bad");
         if(!confirm("هيتم استبدال البيانات الحالية بالنسخة الاحتياطية. متأكد؟")) return;
-        db = data; db.office = db.office || { name:"مكتب مجدي خليفه" };
+        db = data; db.office = db.office || { name:"مكتب مجدي خليفه" }; db.entries = db.entries || []; db.finance = db.finance || [];
         save(); render(); toast("اترجعت النسخة الاحتياطية");
       }catch(err){ toast("الملف مش نسخة احتياطية صحيحة"); }
     };
     fr.readAsText(t.files[0]);
     t.value = "";
+  }
+  if(t.id === "paperInput" && t.files && t.files.length && ui.paperTarget && ui.paperTarget.scope === "tl"){
+    var tlFiles = Array.prototype.slice.call(t.files);
+    ui.tlPapers = ui.tlPapers || [];
+    tlFiles.forEach(function(file){
+      compressImage(file, function(src){
+        var np = { id: uid("p"), src: src, name: file.name };
+        ui.tlPapers.push(np);
+        var tbox = document.getElementById("tlPapersBox");
+        if(tbox) tbox.insertAdjacentHTML("afterbegin", '<div class="paper"><img src="' + src + '" alt=""><button type="button" class="x" data-act="delTlPaper" data-pid="' + np.id + '">×</button></div>');
+      });
+    });
+    t.value = "";
+    return;
   }
   if(t.id === "paperInput" && t.files && t.files.length && ui.paperTarget && ui.paperTarget.scope === "draft"){
     var dfiles = Array.prototype.slice.call(t.files);
