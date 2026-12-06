@@ -133,6 +133,38 @@ html[data-mode="desktop"] .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center
 }
 
+
+.tile .chev{display:none}
+html[data-mode="desktop"] .tile .chev{display:block;color:#c8cdd4;font-size:20px;line-height:1;margin-right:-2px}
+.tile .tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .tx span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile.wide{grid-column:1/-1;background:linear-gradient(135deg,#c22b22,#8c1d17);border-color:#8c1d17;color:#fff;box-shadow:0 6px 16px rgba(140,29,23,.28);padding:16px}
+.tile.wide .ic{background:rgba(255,255,255,.18);border:0}
+.tile.wide .ic svg{color:#fff}
+.tile.wide .tx b{color:#fff;font-size:16.5px}
+.tile.wide .tx span{color:rgba(255,255,255,.88)}
+.tile.wide .chev{color:rgba(255,255,255,.7)}
+html[data-mode="desktop"] .tile.wide{grid-column:span 2}
+
+
+/* ---------- pills (home) ---------- */
+.pills{display:flex;flex-direction:column;gap:10px}
+html[data-mode="desktop"] .pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #e6e8ec;border-radius:999px;padding:9px 14px 9px 12px;cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.pill:active{background:#fafbfc}
+.pill .pc-ic{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid #e9ebef;background:#fbfbfc;display:grid;place-items:center;color:#6b7785}
+.pill .pc-ic svg{width:21px;height:21px}
+.pill .pc-tx{min-width:0;flex:1}
+.pill .pc-tx b{display:block;font-size:15px;font-weight:700;color:#16202c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill .pc-tx span{display:block;font-size:11.5px;color:#6b7785;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill .pc-badge{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:#f1f2f4;color:#3f4854;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pill .pc-chev{color:#c9ced5;font-size:19px;line-height:1}
+.pill.red{background:#b3261e;border-color:#b3261e;box-shadow:0 4px 12px rgba(179,38,30,.22)}
+.pill.red .pc-ic{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
+.pill.red .pc-tx b{color:#fff}
+.pill.red .pc-tx span{color:rgba(255,255,255,.85)}
+.pill.red .pc-chev{color:rgba(255,255,255,.7)}
+
 /* ---------- stats ---------- */
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 html[data-mode="desktop"] .stats{grid-template-columns:repeat(4,1fr)}
@@ -516,15 +548,15 @@ function viewHome(){
     '<div class="stat"><b class="mono">' + due.toLocaleString("en-US") + '</b><span>متبقي على العملاء (ج.م)</span></div>' +
   '</div>';
 
-  h += '<h3 class="sec">الوصول السريع</h3><div class="grid">' +
-    tile("clients", IC.users, "العملاء", db.clients.length, "بيانات العملاء والتليفونات") +
-    tile("sessions", IC.gavel, "الجلسات", upc, "كل الجلسات والقضايا") +
-    tile("session-new", IC.plus, "جلسة جديدة", null, "أضف جلسة لعميل") +
-    tile("calendar", IC.cal, "التقويم", null, "جلسات الشهر") +
-    tile("day", IC.clock, "جلسات يوم", today.length, "اختار يوم وشوف جلساته") +
-    tile("search", IC.search, "بحث", null, "بالاسم أو رقم القضية") +
-    tile("reminders", IC.bell, "التنبيهات", late.length ? late.length : null, "النهاردة والأسبوع") +
-    tile("settings", IC.gear, "الإعدادات", null, "نسخة احتياطية وبيانات") +
+  h += '<h3 class="sec">الوصول السريع</h3><div class="pills">' +
+    pill("session/new", IC.plus, "إضافة جلسة", "سجّل جلسة جديدة لعميل في ثانية", null, true) +
+    pill("clients", IC.users, "العملاء", "بيانات العملاء والتليفونات", db.clients.length) +
+    pill("sessions", IC.gavel, "الجلسات", "كل الجلسات والقضايا", upc) +
+    pill("calendar", IC.cal, "التقويم", "جلسات الشهر", null) +
+    pill("day", IC.clock, "جلسات يوم", "اختار يوم وشوف جلساته", today.length) +
+    pill("search", IC.search, "بحث", "بالاسم أو رقم القضية", null) +
+    pill("reminders", IC.bell, "التنبيهات", "النهاردة والأسبوع", late.length || null) +
+    pill("settings", IC.gear, "الإعدادات", "نسخة احتياطية وبيانات", null) +
   '</div>';
 
   h += '<h3 class="sec">جلسات النهاردة — ' + longD(t) + '</h3>';
@@ -539,7 +571,21 @@ function tile(route, icon, title, count, sub){
   return '<div class="tile' + (count ? " has-cnt" : "") + '" data-act="go" data-route="' + route + '">' +
     '<div class="ic">' + icon + '</div>' +
     '<div class="tx"><b>' + title + '</b><span>' + sub + '</span></div>' +
+    '<span class="chev">›</span>' +
     (count ? '<span class="cnt">' + count + '</span>' : '') + '</div>';
+}
+function pill(route, icon, title, sub, count, red){
+  return '<div class="pill' + (red ? " red" : "") + '" data-act="go" data-route="' + route + '">' +
+    '<div class="pc-ic">' + icon + '</div>' +
+    '<div class="pc-tx"><b>' + title + '</b><span>' + sub + '</span></div>' +
+    (count ? '<span class="pc-badge">' + count + '</span>' : '') +
+    '<span class="pc-chev">›</span></div>';
+}
+function tileWide(route, icon, title, sub){
+  return '<div class="tile wide" data-act="go" data-route="' + route + '">' +
+    '<div class="ic">' + icon + '</div>' +
+    '<div class="tx"><b>' + title + '</b><span>' + sub + '</span></div>' +
+    '<span class="chev">›</span></div>';
 }
 
 /* ---------- session row ---------- */
