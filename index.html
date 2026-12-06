@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>مكتب مجدي خليفه</title>
-<meta name="theme-color" content="#16191d">
+<meta name="theme-color" content="#2a7fb8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="مكتب مجدي خليفه">
@@ -291,6 +291,62 @@ html[data-mode="desktop"] .sheet{border-radius:18px}
   #print-area .foot{margin-top:26px;font-size:11px;color:#666;display:flex;justify-content:space-between}
 }
 @media (max-width:360px){ .grid{grid-template-columns:1fr} }
+/* ===== theme: سماوي مع أبيض ===== */
+:root{--bg:#f2f8fd;--ink:#10222f;--muted:#6b8394;--line:#dbeaf7;--card:#fff;--red:#2a7fb8;--red-d:#164e70;--red-soft:#e8f2fb}
+body{background:var(--bg);color:var(--ink)}
+.topbar{background:rgba(242,248,253,.97);border-bottom-color:var(--line)}
+.brand .logo{background:#e8f2fb;border-color:#dbeaf7;color:#2a7fb8}
+.brand h1{color:#10222f}
+.iconbtn{background:#fff;border-color:var(--line);color:var(--ink)}
+.dot-badge{background:#2a7fb8;color:#fff}
+.bnav{background:rgba(255,255,255,.97);border-top-color:var(--line)}
+.bnav a.on{color:#2a7fb8}
+.stat,.list,.item,.card{background:#fff;border-color:var(--line)}
+.stat.red b{color:#2a7fb8}
+.banner{background:#e8f2fb;border-color:#d5e7f6}
+.banner b{color:#10222f}
+.banner.warn{background:#e6f1fa;border-color:#d5e7f6}
+.banner.warn b{color:#10222f}
+.pill{background:#fff;border-color:#dbeaf7;box-shadow:0 3px 0 #1e5f8a}
+.pill:active{background:#eaf3fb;box-shadow:0 1px 0 #1e5f8a}
+.pill .pc-ic{background:#eaf3fb;border-color:#d5e7f6;color:#2a7fb8}
+.pill .pc-tx b{color:#10222f}
+.pill .pc-tx span{color:#6b8394}
+.pill .pc-badge{background:#e6f1fa;color:#2a7fb8}
+.pill .pc-chev{color:#8aa7bb}
+.pill.red{background:#2a7fb8;border-color:#2a7fb8;box-shadow:0 3px 0 #164e70}
+.pill.red .pc-ic{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+.pill.red .pc-tx b{color:#fff}
+.pill.red .pc-tx span{color:rgba(255,255,255,.88)}
+.pill.red .pc-chev{color:rgba(255,255,255,.78)}
+.btn{background:#fff;border-color:#dbeaf7;color:#10222f;box-shadow:0 2px 0 #1e5f8a}
+.btn.ghost{background:#f7fbff}
+.btn.soft{background:#e8f2fb;border-color:#d5e7f6;color:#10222f}
+.btn.red{background:#2a7fb8;border-color:#2a7fb8;color:#fff;box-shadow:0 2px 0 #164e70}
+.btn.danger-ghost{background:#f7fbff;border-color:#c7dcee;color:#10222f}
+.tile .ic{background:#eaf3fb}
+.tile .ic svg{color:#2a7fb8}
+.tile .cnt{background:#2a7fb8;color:#fff}
+.tile.wide{background:linear-gradient(135deg,#2a7fb8,#164e70);border-color:#164e70;box-shadow:0 6px 16px rgba(22,78,112,.28)}
+.chip.up{background:#e6f1fa;color:#164e70}
+.chip.done{background:#e3eef7;color:#10222f}
+.chip.post{background:#eef6fc;color:#3b5464}
+.chip.late{background:#2a7fb8;color:#fff}
+.chip.demo{background:#eef6fc;color:#3b5464}
+.seg button.on{background:#2a7fb8;border-color:#2a7fb8;color:#fff}
+.cal .d.today{border-color:#2a7fb8;box-shadow:inset 0 0 0 1px #2a7fb8}
+.cal .d.sel{background:#2a7fb8;border-color:#2a7fb8}
+.cal .d .dots i{background:#2a7fb8}
+.cal .d .c{color:#2a7fb8}
+.cal .d.sel .c{color:#fff}
+.av{background:#e6f1fa;color:#164e70}
+.av.doc{background:#e6f1fa;color:#164e70}
+input:focus,textarea:focus,select:focus{border-color:#8aa7bb;box-shadow:0 0 0 3px rgba(42,127,184,.12)}
+.addpaper{background:#f7fbff;color:#2a7fb8;border-color:#c7dcee}
+.toast{background:#164e70}
+.sheet{background:#fff}
+.tabs a.on{color:#2a7fb8;border-bottom-color:#2a7fb8}
+
 </style>
 </head>
 <body>
@@ -476,7 +532,7 @@ function demoPaper(title, lines){
     var x = cv.getContext("2d");
     x.fillStyle = "#fff"; x.fillRect(0,0,600,800);
     x.strokeStyle = "#dcdcdc"; x.strokeRect(14,14,572,772);
-    x.fillStyle = "#b3261e"; x.fillRect(40,44,520,4);
+    x.fillStyle = "#2a7fb8"; x.fillRect(40,44,520,4);
     x.fillStyle = "#16202c"; x.font = "bold 26px Tahoma";
     x.textAlign = "right"; x.direction = "rtl";
     x.fillText(title, 560, 100);
