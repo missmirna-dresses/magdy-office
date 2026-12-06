@@ -220,7 +220,7 @@ html[data-mode="desktop"] .two{grid-template-columns:1fr 1fr}
 .searchbox{position:relative;margin-bottom:12px}
 .searchbox svg{position:absolute;top:50%;transform:translateY(-50%);right:12px;width:18px;height:18px;color:var(--muted)}
 .searchbox input{padding-right:38px}
-.seg{display:flex;gap:6px;overflow:auto;padding-bottom:4px;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;overflow:visible;padding-bottom:4px;margin-bottom:12px}
 .seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .seg button.on{background:#16191d;border-color:#16191d;color:#fff;font-weight:700}
 
@@ -1924,4 +1924,4 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 tickReminders();
 </script>
 </body>
-    </html>
+     </html>
