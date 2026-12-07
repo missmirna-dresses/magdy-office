@@ -724,11 +724,15 @@ function viewHome(){
       '<button class="btn sm ghost" data-act="go" data-route="reminders">افتحها وحدّثها</button></div></div>';
   }
 
+  var cset = {};
+  db.sessions.forEach(function(s){ if(s.caseNo) cset[caseKeyOf(s)] = 1; });
+  var casesCount = Object.keys(cset).length;
+
   h += '<div class="stats">' +
     '<div class="stat"><b>' + db.clients.length + '</b><span>عميل</span></div>' +
     '<div class="stat"><b>' + upc + '</b><span>جلسة قادمة</span></div>' +
     '<div class="stat red"><b>' + today.length + '</b><span>جلسة النهاردة</span></div>' +
-    '<div class="stat"><b class="mono">' + due.toLocaleString("en-US") + '</b><span>متبقي على العملاء (ج.م)</span></div>' +
+    '<div class="stat"><b>' + casesCount + '</b><span>قضية</span></div>' +
   '</div>';
 
   h += '<h3 class="sec">الوصول السريع</h3><div class="pills">' +
@@ -1995,4 +1999,4 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 tickReminders();
 </script>
 </body>
-                                                            </html>
+    </html>
